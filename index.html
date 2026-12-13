@@ -157,6 +157,13 @@
   .brand-mark{width:46px; height:46px; flex-shrink:0;}
   .nav-links{display:flex; gap:28px; font-size:15px; font-weight:500; color:var(--ink-soft);}
   .nav-links a:hover{color:var(--ocean-deep);}
+  .nav-end{display:flex; align-items:center; gap:10px;}
+  .menu-toggle{display:none; width:44px; height:44px; padding:0; border:1px solid rgba(43,38,32,0.18); border-radius:12px; background:transparent; color:var(--ink); cursor:pointer; align-items:center; justify-content:center;}
+  .menu-toggle svg{width:22px; height:22px;}
+  .menu-toggle .icon-close{display:none;}
+  header.menu-open .menu-toggle .icon-open{display:none;}
+  header.menu-open .menu-toggle .icon-close{display:block;}
+  section[id], main[id]{scroll-margin-top:84px;}
 
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:10px;
@@ -340,7 +347,18 @@
   @media (prefers-reduced-motion: reduce){ .reveal{opacity:1; transform:none; transition:none;} }
 
   @media (max-width: 980px){
-    .nav-links{display:none;}
+    .nav-row{position:relative;}
+    .menu-toggle{display:inline-flex;}
+    .nav-links{
+      display:none; position:absolute; top:100%; left:0; right:0;
+      flex-direction:column; gap:0; padding:8px 20px 16px;
+      background:var(--paper); border-bottom:1px solid rgba(43,38,32,0.08);
+      box-shadow:0 18px 30px -18px rgba(43,38,32,0.25);
+      font-size:17px;
+    }
+    .nav-links a{display:block; padding:14px 4px; border-bottom:1px solid rgba(43,38,32,0.06);}
+    .nav-links a:last-child{border-bottom:none;}
+    header.menu-open .nav-links{display:flex;}
     .hero h1{font-size:38px;}
     .hero-grid{grid-template-columns:1fr; gap:40px;}
     .hero-media{aspect-ratio:16/10; order:-1;}
@@ -384,7 +402,7 @@
 <header>
   <div class="nav-row">
     <a href="#top" class="brand"><img class="brand-mark" src="compass-mark.png" alt="" width="46" height="46"><span class="logo">דריה אליאס<span>אימון אישי</span></span></a>
-    <nav class="nav-links" aria-label="ניווט ראשי">
+    <nav class="nav-links" id="main-nav" aria-label="ניווט ראשי">
       <a href="#services">אימון אישי</a>
       <a href="#relocation">רילוקיישן</a>
       <a href="#lectures">הרצאות</a>
@@ -392,7 +410,13 @@
       <a href="#about">עליי</a>
       <a href="#faq">שאלות</a>
     </nav>
+    <div class="nav-end">
     <a class="btn btn-primary btn-sm wa-link" href="https://wa.me/972542801725?text=%D7%94%D7%99%D7%99%20%D7%93%D7%A8%D7%99%D7%94%2C%20%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%94%D7%90%D7%AA%D7%A8%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%95%D7%A2%20%D7%A9%D7%99%D7%97%D7%AA%20%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%AA" target="_blank" rel="noopener">לשיחת היכרות</a>
+    <button class="menu-toggle" type="button" aria-label="פתיחת תפריט" aria-expanded="false" aria-controls="main-nav">
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    </div>
   </div>
 </header>
 
@@ -609,6 +633,21 @@
 <a class="wa-float wa-link" href="https://wa.me/972542801725?text=%D7%94%D7%99%D7%99%20%D7%93%D7%A8%D7%99%D7%94%2C%20%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%94%D7%90%D7%AA%D7%A8%20%D7%A9%D7%9C%D7%9A%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%95%D7%A2%20%D7%A9%D7%99%D7%97%D7%AA%20%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%AA" target="_blank" rel="noopener" aria-label="שיחה בוואטסאפ"><svg aria-hidden="true"><use href="#wa-icon"/></svg></a>
 
 <script>
+  // Mobile menu
+  (function(){
+    var header = document.querySelector('header');
+    var btn = header.querySelector('.menu-toggle');
+    function setOpen(open){
+      header.classList.toggle('menu-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'סגירת תפריט' : 'פתיחת תפריט');
+    }
+    btn.addEventListener('click', function(){ setOpen(!header.classList.contains('menu-open')); });
+    header.querySelectorAll('.nav-links a').forEach(function(a){ a.addEventListener('click', function(){ setOpen(false); }); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setOpen(false); });
+    document.addEventListener('click', function(e){ if(!header.contains(e.target)) setOpen(false); });
+  })();
+
   // Reveal on scroll
   (function(){
     var els = document.querySelectorAll('.reveal');
