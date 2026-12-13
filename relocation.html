@@ -180,6 +180,31 @@
   .home-link img{width:28px; height:28px;}
   .home-link:hover span{text-decoration:underline; text-underline-offset:4px;}
   @media (max-width:600px){ .home-link span{display:none;} .nav-actions{gap:12px;} }
+  .nav-links{display:flex; gap:24px; font-size:15px; font-weight:500; color:var(--ink-soft);}
+  .nav-links a:hover, .nav-links a[aria-current="page"]{color:var(--ocean-deep);}
+  .nav-links a[aria-current="page"]{font-weight:600;}
+  .menu-toggle{display:none; width:44px; height:44px; padding:0; border:1px solid rgba(43,38,32,0.18); border-radius:12px; background:transparent; color:var(--ink); cursor:pointer; align-items:center; justify-content:center;}
+  .menu-toggle svg{width:22px; height:22px;}
+  .menu-toggle .icon-close{display:none;}
+  header.menu-open .menu-toggle .icon-open{display:none;}
+  header.menu-open .menu-toggle .icon-close{display:block;}
+  section[id]{scroll-margin-top:84px;}
+  .nav-links .nav-home{display:none;}
+  @media (max-width:600px){ .home-link{display:none;} .nav-links .nav-home{display:block;} }
+  @media (max-width: 1100px){
+    .nav-row{position:relative;}
+    .menu-toggle{display:inline-flex;}
+    .nav-links{
+      display:none; position:absolute; top:100%; left:0; right:0;
+      flex-direction:column; gap:0; padding:8px 20px 16px;
+      background:var(--paper); border-bottom:1px solid rgba(43,38,32,0.08);
+      box-shadow:0 18px 30px -18px rgba(43,38,32,0.25);
+      font-size:17px;
+    }
+    .nav-links a{display:block; padding:14px 4px; border-bottom:1px solid rgba(43,38,32,0.06);}
+    .nav-links a:last-child{border-bottom:none;}
+    header.menu-open .nav-links{display:flex;}
+  }
   .btn{
     display:inline-flex;
     align-items:center;
@@ -669,7 +694,8 @@
     .outcomes{ grid-template-columns:1fr; }
   }
   @media (max-width: 600px){
-    .container, .nav-row{ padding:0 20px; }
+    .container{ padding:0 20px; }
+    .nav-row{ padding:12px 16px; }
     .hero{ padding-top:24px; }
     .btn{ padding:13px 22px; font-size:14px; }
     .hero-ctas{ flex-direction:column; align-items:stretch; }
@@ -690,9 +716,22 @@
 <header>
   <div class="nav-row">
     <a href="#" class="logo">מעבר<span>אימון אישי לנשים ברילוקיישן</span></a>
-<div class="nav-actions">
+    <nav class="nav-links" id="main-nav" aria-label="ניווט ראשי">
+      <a href="/" class="nav-home">דף הבית</a>
+      <a href="/#services">אימון אישי</a>
+      <a href="relocation.html" aria-current="page">רילוקיישן</a>
+      <a href="/#lectures">הרצאות</a>
+      <a href="/#process">איך זה עובד</a>
+      <a href="/#about">עליי</a>
+      <a href="/#faq">שאלות</a>
+    </nav>
+    <div class="nav-actions">
       <a href="/" class="home-link"><img src="compass-mark.png" alt="" width="28" height="28"><span>דריה אליאס · אימון אישי</span></a>
       <a href="https://wa.me/972542801725?text=%D7%94%D7%99%D7%99%20%D7%93%D7%A8%D7%99%D7%94%2C%20%D7%94%D7%92%D7%A2%D7%AA%D7%99%20%D7%9E%D7%94%D7%90%D7%AA%D7%A8%20%D7%A9%D7%9C%20%D7%9E%D7%A2%D7%91%D7%A8%20%D7%95%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%95%D7%A2%20%D7%A9%D7%99%D7%97%D7%AA%20%D7%94%D7%99%D7%9B%D7%A8%D7%95%D7%AA" target="_blank" rel="noopener" class="btn btn-primary btn-sm">לשיחת היכרות</a>
+      <button class="menu-toggle" type="button" aria-label="פתיחת תפריט" aria-expanded="false" aria-controls="main-nav">
+        <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
   </div>
 </header>
@@ -1023,6 +1062,22 @@
   </div>
 </footer>
 
+<script>
+  // Mobile menu
+  (function(){
+    var header = document.querySelector('header');
+    var btn = header.querySelector('.menu-toggle');
+    function setOpen(open){
+      header.classList.toggle('menu-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'סגירת תפריט' : 'פתיחת תפריט');
+    }
+    btn.addEventListener('click', function(){ setOpen(!header.classList.contains('menu-open')); });
+    header.querySelectorAll('.nav-links a').forEach(function(a){ a.addEventListener('click', function(){ setOpen(false); }); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setOpen(false); });
+    document.addEventListener('click', function(e){ if(!header.contains(e.target)) setOpen(false); });
+  })();
+</script>
 <script>
   // FAQ + form + reveal-on-scroll.
   // הטופס נשלח ברקע ל-Google Form (ללא ניווט/רענון), והתשובות נכנסות ל-Google Sheet המקושר.
